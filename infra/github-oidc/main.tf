@@ -111,6 +111,9 @@ resource "aws_iam_role_policy" "deploy_role" {
       { Sid = "ListOwnState", Effect = "Allow", Action = "s3:ListBucket", Resource = local.state_bucket_arn,
       Condition = { StringLike = { "s3:prefix" = ["app/${each.key}/*", "env:/*"] } } },
       { Sid = "UseOwnState", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = "${local.state_bucket_arn}/app/${each.key}/*" },
+      # Module 5: read this environment's smoke-test token, and nothing else.
+      { Sid = "ReadSmokeTestToken", Effect = "Allow", Action = "secretsmanager:GetSecretValue",
+      Resource = "arn:${local.partition}:secretsmanager:${data.aws_region.current.region}:${local.account}:secret:commit-to-cloud/${each.key}/smoke-token-*" },
     ]
   })
 }
